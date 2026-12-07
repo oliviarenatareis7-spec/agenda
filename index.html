@@ -6,8 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1F5FBF">
 <meta name="description" content="Agenda pessoal para organizar tarefas.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Minha Agenda">
+<meta name="mobile-web-app-capable" content="yes">
+
 <title>Minha Agenda</title>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%93%3C/text%3E%3C/svg%3E">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -25,6 +33,7 @@
   --sh:0 1px 3px rgba(20,32,43,.08);
   color-scheme:light;
 }
+
 @media(prefers-color-scheme:dark) {
   :root:not([data-theme="light"]) {
     --bg:#0F1720;
@@ -40,13 +49,16 @@
     color-scheme:dark;
   }
 }
+
 * { box-sizing:border-box; }
+
 html {
   min-height:100%;
   overflow-y:scroll;
   scroll-padding-top:env(safe-area-inset-top,0px);
   scrollbar-gutter:stable;
 }
+
 body {
   margin:0;
   min-height:100vh;
@@ -55,6 +67,7 @@ body {
   font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   -webkit-tap-highlight-color:transparent;
 }
+
 body::before {
   content:"";
   position:fixed;
@@ -63,31 +76,42 @@ body::before {
   background:var(--bg);
   z-index:10;
 }
-button,input,select,textarea { font:inherit;color:var(--ink); }
+
+button,input,select,textarea {
+  font:inherit;
+  color:var(--ink);
+}
+
 button { touch-action:manipulation; }
+
 .wrap {
   width:100%;
   max-width:640px;
   margin:0 auto;
   padding:16px 14px calc(110px + env(safe-area-inset-bottom,0px));
 }
+
 h1 {
   font-size:26px;
   margin:4px 0 2px;
   letter-spacing:-.02em;
 }
+
 .sub {
   color:var(--mute);
   margin:0 0 14px;
   font-size:14px;
 }
+
 #app { min-height:0; }
+
 .stats {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:8px;
   margin-bottom:14px;
 }
+
 .stat {
   min-width:0;
   background:var(--card);
@@ -97,8 +121,17 @@ h1 {
   text-align:center;
   box-shadow:var(--sh);
 }
-.stat b { display:block;font-size:22px; }
-.stat span { font-size:12px;color:var(--mute); }
+
+.stat b {
+  display:block;
+  font-size:22px;
+}
+
+.stat span {
+  font-size:12px;
+  color:var(--mute);
+}
+
 .stat.late b { color:var(--hi); }
 
 input,select,textarea {
@@ -110,38 +143,55 @@ input,select,textarea {
   border-radius:12px;
   padding:12px;
 }
-textarea { min-height:84px;resize:vertical; }
+
+textarea {
+  min-height:84px;
+  resize:vertical;
+}
+
 input:focus,select:focus,textarea:focus,button:focus-visible {
   outline:2px solid var(--acc);
   outline-offset:1px;
 }
+
 .filters {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:8px;
   margin:8px 0 14px;
 }
+
 .filters input { grid-column:1/-1; }
+
 .filters select { padding:10px 8px; }
+
 .mon,.range { grid-column:1/-1; }
-.mon { display:flex;gap:8px; }
+
+.mon {
+  display:flex;
+  gap:8px;
+}
+
 .mon .btn {
   flex:none;
   width:56px;
   font-size:24px;
   padding:0;
 }
+
 .mon #mt {
   flex:1;
   width:auto;
   font-size:15px;
   font-weight:650;
 }
+
 .range {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:8px;
 }
+
 .range label { margin:0 0 4px; }
 
 .task {
@@ -153,14 +203,22 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
   margin-bottom:10px;
   box-shadow:var(--sh);
 }
+
 .task.alta { border-left-color:var(--hi); }
 .task.media { border-left-color:var(--mid); }
 .task.baixa { border-left-color:var(--lo); }
+
 .task.done .tt {
   text-decoration:line-through;
   color:var(--mute);
 }
-.top { display:flex;gap:10px;align-items:flex-start; }
+
+.top {
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+
 .chk {
   flex:none;
   width:32px;
@@ -175,24 +233,33 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
   font-size:18px;
   color:var(--onacc);
 }
+
 .done .chk { background:var(--acc); }
+
 .tt {
   font-weight:650;
   font-size:17px;
   word-break:break-word;
 }
+
 .meta {
   color:var(--mute);
   font-size:13px;
   margin-top:2px;
 }
-.meta .late { color:var(--hi);font-weight:650; }
+
+.meta .late {
+  color:var(--hi);
+  font-weight:650;
+}
+
 .desc {
   margin:8px 0 0;
   font-size:15px;
   white-space:pre-wrap;
   word-break:break-word;
 }
+
 .row {
   display:flex;
   gap:8px;
@@ -200,6 +267,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
   flex-wrap:wrap;
   align-items:center;
 }
+
 .pill {
   font-size:12px;
   border:1px solid var(--line);
@@ -207,6 +275,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
   padding:3px 10px;
   color:var(--mute);
 }
+
 .btn {
   min-height:44px;
   border-radius:12px;
@@ -215,19 +284,24 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
   padding:0 16px;
   cursor:pointer;
 }
+
 .btn.pri {
   background:var(--acc);
   color:var(--onacc);
   border-color:var(--acc);
   font-weight:650;
 }
+
 .btn.del { color:var(--hi); }
+
 .sp { flex:1; }
+
 .empty {
   text-align:center;
   color:var(--mute);
   padding:36px 10px;
 }
+
 .fab {
   position:fixed;
   right:16px;
@@ -238,6 +312,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
   box-shadow:0 4px 14px rgba(0,0,0,.25);
   z-index:5;
 }
+
 .ov {
   position:fixed;
   inset:0;
@@ -247,7 +322,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
   justify-content:center;
   z-index:20;
 }
+
 .ov.on { display:flex; }
+
 .sheet {
   background:var(--bg);
   width:100%;
@@ -258,22 +335,46 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
   border-radius:18px 18px 0 0;
   padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));
 }
-.sheet h2 { margin:0 0 12px;font-size:20px; }
+
+.sheet h2 {
+  margin:0 0 12px;
+  font-size:20px;
+}
+
 label {
   display:block;
   font-size:13px;
   color:var(--mute);
   margin:10px 0 4px;
 }
+
 .g2 {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:10px;
 }
-.foot { display:flex;gap:8px;margin-top:16px; }
+
+.foot {
+  display:flex;
+  gap:8px;
+  margin-top:16px;
+}
+
 .foot .btn { flex:1; }
-.tools { display:flex;gap:8px;flex-wrap:wrap;margin-top:18px; }
-.note { font-size:13px;color:var(--mute);margin-top:10px; }
+
+.tools {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+
+.note {
+  font-size:13px;
+  color:var(--mute);
+  margin-top:10px;
+}
+
 #toast {
   position:fixed;
   left:50%;
@@ -290,7 +391,9 @@ label {
   max-width:90%;
   text-align:center;
 }
+
 #toast.on { opacity:1; }
+
 .warn {
   background:var(--card);
   border:1px solid var(--hi);
@@ -299,11 +402,13 @@ label {
   margin-bottom:12px;
   font-size:14px;
 }
+
 .sync-status {
   display:inline-flex;
   align-items:center;
   gap:6px;
 }
+
 .sync-dot {
   display:inline-block;
   width:8px;
@@ -311,8 +416,37 @@ label {
   border-radius:50%;
   background:var(--mid);
 }
+
 .sync-dot.ok { background:var(--lo); }
 .sync-dot.error { background:var(--hi); }
+
+/* BOTÃO DE INSTALAÇÃO */
+.install-area {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:10px 0 16px;
+}
+
+.install-btn {
+  min-height:44px;
+  width:100%;
+  border:1px solid var(--acc);
+  border-radius:12px;
+  background:var(--acc);
+  color:var(--onacc);
+  padding:0 14px;
+  font-weight:650;
+  cursor:pointer;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+}
+
+.install-btn:active { opacity:.85; }
+
+.install-btn[hidden] { display:none; }
 
 @media(max-width:360px) {
   .stats { gap:5px; }
@@ -325,9 +459,19 @@ label {
 </head>
 
 <body>
+
 <div class="wrap">
+
   <h1>Minha agenda</h1>
   <p class="sub" id="today"></p>
+
+  <!-- BOTÃO PARA INSTALAR NA TELA INICIAL -->
+  <div class="install-area">
+    <button class="install-btn" id="installAppBtn" type="button">
+      <span aria-hidden="true">＋</span>
+      Adicionar à tela inicial
+    </button>
+  </div>
 
   <div id="warn"></div>
 
@@ -339,6 +483,7 @@ label {
   </div>
 
   <div class="filters">
+
     <input id="q" type="search"
       placeholder="Pesquisar por título, responsável ou data"
       aria-label="Pesquisar tarefas">
@@ -373,6 +518,7 @@ label {
       <option value="media">Média</option>
       <option value="baixa">Baixa</option>
     </select>
+
   </div>
 
   <div id="list"></div>
@@ -389,13 +535,16 @@ label {
       <span id="syncText">Conectando à agenda...</span>
     </span>
   </p>
+
 </div>
 
 <button class="btn pri fab" id="add">+ Nova tarefa</button>
+
 <div id="toast" role="status"></div>
 
 <div class="ov" id="ov">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ft">
+
     <h2 id="ft">Nova tarefa</h2>
 
     <label for="t">Título</label>
@@ -424,6 +573,7 @@ label {
           <option value="baixa">Baixa</option>
         </select>
       </div>
+
       <div>
         <label for="s">Status</label>
         <select id="s">
@@ -443,6 +593,7 @@ label {
       <button class="btn" id="cancel">Cancelar</button>
       <button class="btn pri" id="save">Salvar tarefa</button>
     </div>
+
   </div>
 </div>
 
@@ -569,6 +720,91 @@ function showWarning(message) {
 
 function clearWarning() {
   $('warn').innerHTML = '';
+}
+
+/* INSTALAÇÃO COMO APLICATIVO */
+var deferredInstallPrompt = null;
+var installButton = $('installAppBtn');
+
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+}
+
+function updateInstallButton() {
+  if (isStandalone()) {
+    installButton.hidden = true;
+  } else {
+    installButton.hidden = false;
+  }
+}
+
+window.addEventListener('beforeinstallprompt', function(event) {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  updateInstallButton();
+});
+
+installButton.onclick = async function() {
+  if (isStandalone()) {
+    toast('A agenda já está instalada!');
+    return;
+  }
+
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+
+    var choice = await deferredInstallPrompt.userChoice;
+
+    if (choice && choice.outcome === 'accepted') {
+      toast('Instalação iniciada!');
+    }
+
+    deferredInstallPrompt = null;
+    updateInstallButton();
+    return;
+  }
+
+  if (isIOS()) {
+    alert(
+      'Para adicionar a agenda à tela inicial do iPhone:\n\n' +
+      '1. Abra esta página pelo Safari.\n' +
+      '2. Toque no botão Compartilhar.\n' +
+      '3. Selecione "Adicionar à Tela de Início".\n' +
+      '4. Toque em Adicionar.'
+    );
+    return;
+  }
+
+  alert(
+    'Para instalar a agenda:\n\n' +
+    'Abra o menu do navegador e procure por "Instalar Minha Agenda" ' +
+    'ou "Adicionar à tela inicial".'
+  );
+};
+
+window.addEventListener('appinstalled', function() {
+  installButton.hidden = true;
+  toast('Minha Agenda foi instalada!');
+});
+
+updateInstallButton();
+
+/* REGISTRO DO SERVICE WORKER */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(function() {
+        console.log('Aplicativo preparado para instalação.');
+      })
+      .catch(function(error) {
+        console.error('Erro ao preparar o aplicativo:', error);
+      });
+  });
 }
 
 /* BANCO LOCAL */
@@ -890,7 +1126,6 @@ async function syncAll() {
       });
     }
 
-    // Envia para a nuvem as tarefas locais mais recentes
     for (var i=0; i<tasks.length; i++) {
       var task = tasks[i];
 
@@ -901,7 +1136,6 @@ async function syncAll() {
       if (result.error) throw result.error;
     }
 
-    // Envia exclusões que ficaram pendentes
     var deletionIds = Object.keys(deletions);
 
     for (var j=0; j<deletionIds.length; j++) {
@@ -1466,7 +1700,6 @@ async function startAgenda() {
 
   activateRealtime();
 
-  // Tenta sincronizar quando a pessoa volta à agenda
   window.addEventListener('focus',function() {
     syncAll();
   });
@@ -1475,7 +1708,6 @@ async function startAgenda() {
     if (!document.hidden) syncAll();
   });
 
-  // Recupera conexão e sincroniza alterações pendentes
   window.addEventListener('online',function() {
     syncAll();
     activateRealtime();
@@ -1485,7 +1717,6 @@ async function startAgenda() {
     setSyncStatus('Sem conexão com a internet','error');
   });
 
-  // Verifica alterações periodicamente
   setInterval(function() {
     if (!document.hidden && navigator.onLine) {
       syncAll();
@@ -1501,5 +1732,6 @@ startAgenda();
 
 })();
 </script>
+
 </body>
 </html>
