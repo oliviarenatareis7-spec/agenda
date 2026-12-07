@@ -103,8 +103,6 @@ h1 {
   font-size:14px;
 }
 
-#app { min-height:0; }
-
 .stats {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
@@ -162,8 +160,30 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
 }
 
 .filters input { grid-column:1/-1; }
-
 .filters select { padding:10px 8px; }
+
+.period-filters {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  grid-column:1/-1;
+}
+
+.period-btn {
+  min-height:44px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--card);
+  color:var(--ink);
+  font-weight:600;
+  cursor:pointer;
+}
+
+.period-btn.active {
+  background:var(--acc);
+  color:var(--onacc);
+  border-color:var(--acc);
+}
 
 .mon,.range { grid-column:1/-1; }
 
@@ -293,7 +313,6 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
 }
 
 .btn.del { color:var(--hi); }
-
 .sp { flex:1; }
 
 .empty {
@@ -420,7 +439,6 @@ label {
 .sync-dot.ok { background:var(--lo); }
 .sync-dot.error { background:var(--hi); }
 
-/* BOTÃO DE INSTALAÇÃO */
 .install-area {
   display:flex;
   align-items:center;
@@ -445,7 +463,6 @@ label {
 }
 
 .install-btn:active { opacity:.85; }
-
 .install-btn[hidden] { display:none; }
 
 @media(max-width:360px) {
@@ -459,13 +476,11 @@ label {
 </head>
 
 <body>
-
 <div class="wrap">
 
   <h1>Minha agenda</h1>
   <p class="sub" id="today"></p>
 
-  <!-- BOTÃO PARA INSTALAR NA TELA INICIAL -->
   <div class="install-area">
     <button class="install-btn" id="installAppBtn" type="button">
       <span aria-hidden="true">＋</span>
@@ -488,10 +503,16 @@ label {
       placeholder="Pesquisar por título, responsável ou data"
       aria-label="Pesquisar tarefas">
 
+    <div class="period-filters">
+      <button class="period-btn" id="filterDay" type="button">Dia</button>
+      <button class="period-btn" id="filterWeek" type="button">Semana</button>
+      <button class="period-btn active" id="filterMonth" type="button">Mês</button>
+    </div>
+
     <div class="mon">
-      <button class="btn" id="mp" aria-label="Mês anterior">‹</button>
+      <button class="btn" id="mp" aria-label="Período anterior">‹</button>
       <button class="btn" id="mt">Mês atual</button>
-      <button class="btn" id="mn" aria-label="Próximo mês">›</button>
+      <button class="btn" id="mn" aria-label="Próximo período">›</button>
     </div>
 
     <div class="range">
@@ -506,10 +527,11 @@ label {
     </div>
 
     <select id="fs" aria-label="Filtrar por status">
-      <option value="">Todos os status</option>
-      <option value="pendente">Pendente</option>
+      <option value="ativas">Ativas</option>
+      <option value="concluida">Concluídas</option>
+      <option value="todos">Todos</option>
+      <option value="pendente">Pendentes</option>
       <option value="andamento">Em andamento</option>
-      <option value="concluida">Concluída</option>
     </select>
 
     <select id="fp" aria-label="Filtrar por prioridade">
@@ -539,7 +561,6 @@ label {
 </div>
 
 <button class="btn pri fab" id="add">+ Nova tarefa</button>
-
 <div id="toast" role="status"></div>
 
 <div class="ov" id="ov">
@@ -611,6 +632,7 @@ var editId = null;
 var delId = null;
 var busy = false;
 var channel = null;
+var periodMode = 'month';
 
 var SL = {
   pendente:'Pendente',
@@ -736,11 +758,7 @@ function isStandalone() {
 }
 
 function updateInstallButton() {
-  if (isStandalone()) {
-    installButton.hidden = true;
-  } else {
-    installButton.hidden = false;
-  }
+  installButton.hidden = isStandalone();
 }
 
 window.addEventListener('beforeinstallprompt', function(event) {
@@ -794,7 +812,7 @@ window.addEventListener('appinstalled', function() {
 
 updateInstallButton();
 
-/* REGISTRO DO SERVICE WORKER */
+/* SERVICE WORKER */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
     navigator.serviceWorker.register('./service-worker.js')
@@ -802,7 +820,7 @@ if ('serviceWorker' in navigator) {
         console.log('Aplicativo preparado para instalação.');
       })
       .catch(function(error) {
-        console.error('Erro ao preparar o aplicativo:', error);
+        console.error('Erro ao preparar o aplicativo:',error);
       });
   });
 }
@@ -886,10 +904,7 @@ function loadAll() {
 
 function mirror() {
   try {
-    localStorage.setItem(
-      'agenda-tasks',
-      JSON.stringify(tasks)
-    );
+    localStorage.setItem('agenda-tasks',JSON.stringify(tasks));
   } catch(e) {}
 }
 
@@ -917,10 +932,7 @@ function readDeletions() {
 
 function saveDeletions(data) {
   try {
-    localStorage.setItem(
-      'agenda-deletions',
-      JSON.stringify(data)
-    );
+    localStorage.setItem('agenda-deletions',JSON.stringify(data));
   } catch(e) {}
 }
 
@@ -929,9 +941,7 @@ function mergeTasks() {
 
   for (var i=0; i<arguments.length; i++) {
     (arguments[i] || []).forEach(function(t) {
-      if (t && t.id) {
-        map[t.id] = t;
-      }
+      if (t && t.id) map[t.id] = t;
     });
   }
 
@@ -965,9 +975,7 @@ function toCloud(t) {
     status:t.status || 'pendente',
     description:t.desc || '',
     created:t.created || Date.now(),
-    updated_at:new Date(
-      t.updatedAt || Date.now()
-    ).toISOString(),
+    updated_at:new Date(t.updatedAt || Date.now()).toISOString(),
     deleted:false
   };
 }
@@ -1014,7 +1022,7 @@ async function put(t) {
   }
 }
 
-/* EXCLUIR COM REGISTRO DE EXCLUSÃO */
+/* EXCLUIR TAREFA */
 async function removeTask(id) {
   var deleted = readDeletions();
   var stamp = Date.now();
@@ -1087,20 +1095,14 @@ async function syncAll() {
 
     saveDeletions(deletions);
 
-    var localTasks = mergeTasks(
-      tasks,
-      readMirror()
-    );
-
+    var localTasks = mergeTasks(tasks,readMirror());
     var map = {};
 
     localTasks.concat(remoteTasks).forEach(function(t) {
       var deletionTime = deletions[t.id] || 0;
 
       if (deletionTime >= (t.updatedAt || 0) &&
-          deletionTime > 0) {
-        return;
-      }
+          deletionTime > 0) return;
 
       var current = map[t.id];
 
@@ -1119,7 +1121,6 @@ async function syncAll() {
     if (db) {
       await tx('readwrite',function(store) {
         store.clear();
-
         tasks.forEach(function(t) {
           store.put(t);
         });
@@ -1127,11 +1128,9 @@ async function syncAll() {
     }
 
     for (var i=0; i<tasks.length; i++) {
-      var task = tasks[i];
-
       var result = await cloud
         .from('agenda_tasks')
-        .upsert(toCloud(task));
+        .upsert(toCloud(tasks[i]));
 
       if (result.error) throw result.error;
     }
@@ -1145,15 +1144,11 @@ async function syncAll() {
         .from('agenda_tasks')
         .update({
           deleted:true,
-          updated_at:new Date(
-            deletions[deletionId]
-          ).toISOString()
+          updated_at:new Date(deletions[deletionId]).toISOString()
         })
         .eq('id',deletionId);
 
-      if (deletionResult.error) {
-        throw deletionResult.error;
-      }
+      if (deletionResult.error) throw deletionResult.error;
 
       delete deletions[deletionId];
     }
@@ -1177,13 +1172,11 @@ async function syncAll() {
   }
 }
 
-/* SINCRONIZAÇÃO AUTOMÁTICA ENTRE APARELHOS */
+/* SINCRONIZAÇÃO EM TEMPO REAL */
 function activateRealtime() {
   if (!navigator.onLine) return;
 
-  if (channel) {
-    cloud.removeChannel(channel);
-  }
+  if (channel) cloud.removeChannel(channel);
 
   channel = cloud
     .channel('agenda-changes')
@@ -1201,29 +1194,81 @@ function activateRealtime() {
     .subscribe();
 }
 
-/* CALENDÁRIO */
+/* PERÍODOS */
 function setMonth(y,m) {
   var range = monthRange(y,m);
   $('fi').value = range[0];
   $('ff').value = range[1];
 }
 
-function shiftMonth(amount) {
-  var base = $('fi').value
-    ? new Date($('fi').value+'T00:00:00')
+function setPeriod(mode,reference) {
+  periodMode = mode;
+
+  var date = reference
+    ? new Date(reference.getFullYear(),reference.getMonth(),reference.getDate())
     : new Date();
 
-  setMonth(
-    base.getFullYear(),
-    base.getMonth()+amount
-  );
+  var start;
+  var end;
+
+  if (mode === 'day') {
+    start = iso(date);
+    end = start;
+  }
+
+  else if (mode === 'week') {
+    var day = date.getDay();
+    var difference = day === 0 ? -6 : 1-day;
+
+    var monday = new Date(date);
+    monday.setDate(date.getDate()+difference);
+
+    var sunday = new Date(monday);
+    sunday.setDate(monday.getDate()+6);
+
+    start = iso(monday);
+    end = iso(sunday);
+  }
+
+  else {
+    var range = monthRange(date.getFullYear(),date.getMonth());
+    start = range[0];
+    end = range[1];
+  }
+
+  $('fi').value = start;
+  $('ff').value = end;
+
+  $('filterDay').classList.toggle('active',mode === 'day');
+  $('filterWeek').classList.toggle('active',mode === 'week');
+  $('filterMonth').classList.toggle('active',mode === 'month');
 
   render();
 }
 
+function shiftPeriod(amount) {
+  var base = $('fi').value
+    ? new Date($('fi').value+'T00:00:00')
+    : new Date();
+
+  if (periodMode === 'day') {
+    base.setDate(base.getDate()+amount);
+  }
+
+  else if (periodMode === 'week') {
+    base.setDate(base.getDate()+(amount*7));
+  }
+
+  else {
+    base.setMonth(base.getMonth()+amount);
+  }
+
+  setPeriod(periodMode,base);
+}
+
 function ensureVisible(t) {
   $('q').value = '';
-  $('fs').value = '';
+  $('fs').value = 'ativas';
   $('fp').value = '';
 
   if (t.date) {
@@ -1233,12 +1278,42 @@ function ensureVisible(t) {
     if ((start && t.date < start) ||
         (end && t.date > end)) {
       var date = new Date(t.date+'T00:00:00');
-
-      setMonth(
-        date.getFullYear(),
-        date.getMonth()
-      );
+      setPeriod(periodMode,date);
     }
+  }
+}
+
+/* ATUALIZAR TEXTO DO PERÍODO */
+function updatePeriodLabel() {
+  var start = $('fi').value;
+  var end = $('ff').value;
+
+  if (!start && !end) {
+    $('mt').textContent = 'Todas as datas';
+    return;
+  }
+
+  if (periodMode === 'day' && start) {
+    $('mt').textContent = fmt(start);
+  }
+
+  else if (periodMode === 'week' && start && end) {
+    $('mt').textContent = fmt(start)+' a '+fmt(end);
+  }
+
+  else if (periodMode === 'month' && start) {
+    var d = new Date(start+'T00:00:00');
+    var label = d.toLocaleDateString('pt-BR',{
+      month:'long',
+      year:'numeric'
+    });
+
+    $('mt').textContent =
+      label.charAt(0).toUpperCase()+label.slice(1);
+  }
+
+  else {
+    $('mt').textContent = 'Período personalizado';
   }
 }
 
@@ -1269,39 +1344,40 @@ function render() {
   var start = $('fi').value;
   var end = $('ff').value;
 
-  var label = 'Período personalizado';
-
-  if (!start && !end) {
-    label = 'Todas as datas';
-  } else if (start) {
-    var d = new Date(start+'T00:00:00');
-    var range = monthRange(d.getFullYear(),d.getMonth());
-
-    if (range[0] === start && range[1] === end) {
-      label = d.toLocaleDateString('pt-BR',{
-        month:'long',
-        year:'numeric'
-      });
-
-      label = label.charAt(0).toUpperCase()+label.slice(1);
-    }
-  }
-
-  $('mt').textContent = query
-    ? 'Pesquisando em todas as datas'
-    : label;
+  updatePeriodLabel();
 
   var rank = {alta:0,media:1,baixa:2};
 
   var list = tasks.filter(function(t) {
-    if (status && t.status !== status) return false;
-    if (priority && t.priority !== priority) return false;
 
-    if (!query && t.date) {
-      if (start && t.date < start) return false;
-      if (end && t.date > end) return false;
+    /* FILTRO DE STATUS */
+    if (status === 'ativas' && t.status === 'concluida') {
+      return false;
     }
 
+    if (status === 'concluida' && t.status !== 'concluida') {
+      return false;
+    }
+
+    if (status === 'pendente' && t.status !== 'pendente') {
+      return false;
+    }
+
+    if (status === 'andamento' && t.status !== 'andamento') {
+      return false;
+    }
+
+    /* TODOS NÃO RESTRINGE STATUS */
+
+    if (priority && t.priority !== priority) return false;
+
+    /* FILTRO DE DATA */
+    if (!query) {
+      if (start && (!t.date || t.date < start)) return false;
+      if (end && (!t.date || t.date > end)) return false;
+    }
+
+    /* PESQUISA */
     if (query) {
       var haystack = norm([
         t.title,
@@ -1312,20 +1388,19 @@ function render() {
         t.time
       ].join(' '));
 
-      if (haystack.indexOf(norm(query)) < 0) {
-        return false;
-      }
+      if (haystack.indexOf(norm(query)) < 0) return false;
     }
 
     return true;
+
   }).sort(function(a,b) {
     var doneA = a.status === 'concluida' ? 1 : 0;
     var doneB = b.status === 'concluida' ? 1 : 0;
 
     if (doneA !== doneB) return doneA-doneB;
 
-    var x = (a.date || '9999') + (a.time || '99:99');
-    var y = (b.date || '9999') + (b.time || '99:99');
+    var x = (a.date || '9999')+(a.time || '99:99');
+    var y = (b.date || '9999')+(b.time || '99:99');
 
     if (x !== y) return x < y ? -1 : 1;
 
@@ -1333,13 +1408,17 @@ function render() {
   });
 
   if (!list.length) {
-    $('list').innerHTML =
-      '<div class="empty">'+
-      (tasks.length
-        ? 'Nenhuma tarefa com esses filtros.'
-        : 'Nenhuma tarefa ainda. Toque em “Nova tarefa” para começar.')+
-      '</div>';
+    var message;
 
+    if (!tasks.length) {
+      message = 'Nenhuma tarefa ainda. Toque em “Nova tarefa” para começar.';
+    } else if (status === 'concluida') {
+      message = 'Nenhuma tarefa concluída neste período.';
+    } else {
+      message = 'Nenhuma tarefa encontrada com esses filtros.';
+    }
+
+    $('list').innerHTML = '<div class="empty">'+message+'</div>';
     return;
   }
 
@@ -1356,7 +1435,7 @@ function render() {
 
       '<div class="top">'+
         '<button class="chk" data-a="tog" data-id="'+esc(t.id)+
-        '" aria-label="Marcar como concluída">'+
+        '" aria-label="'+(t.status === 'concluida' ? 'Reabrir tarefa' : 'Marcar como concluída')+'">'+
         (t.status === 'concluida' ? '✓' : '')+
         '</button>'+
 
@@ -1398,7 +1477,6 @@ function openForm(t) {
   $('t').value = t ? t.title : '';
   $('d').value = t ? t.date : iso(new Date());
   $('h').value = t ? (t.time || '00:00') : '00:00';
-
   $('r').value = t ? t.owner : '';
   $('p').value = t ? t.priority : 'media';
   $('s').value = t ? t.status : 'pendente';
@@ -1484,7 +1562,6 @@ $('save').onclick = async function() {
 /* CLIQUES NAS TAREFAS */
 $('list').onclick = async function(e) {
   var button = e.target.closest('button');
-
   if (!button) return;
 
   var action = button.dataset.a;
@@ -1501,8 +1578,16 @@ $('list').onclick = async function(e) {
 
     task.updatedAt = Date.now();
 
+    mirror();
     render();
+
     await put(task);
+
+    if (task.status === 'concluida') {
+      toast('Tarefa concluída!');
+    } else {
+      toast('Tarefa reaberta!');
+    }
   }
 
   else if (action === 'edit' && task) {
@@ -1525,27 +1610,55 @@ $('list').onclick = async function(e) {
   }
 };
 
-/* FILTROS E NAVEGAÇÃO */
-['q','fs','fp','fi','ff'].forEach(function(id) {
+/* FILTROS */
+$('filterDay').onclick = function() {
+  setPeriod('day');
+};
+
+$('filterWeek').onclick = function() {
+  setPeriod('week');
+};
+
+$('filterMonth').onclick = function() {
+  setPeriod('month');
+};
+
+['q','fs','fp'].forEach(function(id) {
   $(id).oninput = render;
   $(id).onchange = render;
 });
 
+/* DATAS MANUAIS */
+$('fi').onchange = function() {
+  periodMode = 'custom';
+  updatePeriodButtons();
+  render();
+};
+
+$('ff').onchange = function() {
+  periodMode = 'custom';
+  updatePeriodButtons();
+  render();
+};
+
+function updatePeriodButtons() {
+  $('filterDay').classList.toggle('active',periodMode === 'day');
+  $('filterWeek').classList.toggle('active',periodMode === 'week');
+  $('filterMonth').classList.toggle('active',periodMode === 'month');
+}
+
+/* NAVEGAÇÃO DOS PERÍODOS */
 $('mp').onclick = function() {
-  shiftMonth(-1);
+  shiftPeriod(-1);
 };
 
 $('mn').onclick = function() {
-  shiftMonth(1);
+  shiftPeriod(1);
 };
 
 $('mt').onclick = function() {
-  var now = new Date();
-
-  setMonth(now.getFullYear(),now.getMonth());
-
   $('q').value = '';
-  render();
+  setPeriod(periodMode === 'custom' ? 'month' : periodMode);
 };
 
 /* EXPORTAR BACKUP */
@@ -1589,7 +1702,6 @@ $('imp').onclick = function() {
 
 $('file').onchange = function() {
   var file = this.files[0];
-
   if (!file) return;
 
   var reader = new FileReader();
@@ -1616,12 +1728,8 @@ $('file').onchange = function() {
           date:original.date || '',
           time:original.time || '',
           owner:original.owner || '',
-          priority:PL[original.priority]
-            ? original.priority
-            : 'media',
-          status:SL[original.status]
-            ? original.status
-            : 'pendente',
+          priority:PL[original.priority] ? original.priority : 'media',
+          status:SL[original.status] ? original.status : 'pendente',
           desc:original.desc || original.description || '',
           created:original.created || Date.now(),
           updatedAt:Date.now()
@@ -1647,9 +1755,7 @@ $('file').onchange = function() {
 
       render();
 
-      showWarning(
-        count+' tarefa(s) importada(s) com sucesso.'
-      );
+      showWarning(count+' tarefa(s) importada(s) com sucesso.');
 
     } catch(e) {
       showWarning(
@@ -1676,13 +1782,14 @@ async function startAgenda() {
     }
   );
 
-  setMonth(today.getFullYear(),today.getMonth());
+  $('fs').value = 'ativas';
+
+  setPeriod('month',today);
 
   try {
     db = await openDB();
 
     var local = await loadAll();
-
     tasks = mergeTasks(local,readMirror());
 
   } catch(e) {
@@ -1697,7 +1804,6 @@ async function startAgenda() {
   render();
 
   await syncAll();
-
   activateRealtime();
 
   window.addEventListener('focus',function() {
@@ -1732,6 +1838,5 @@ startAgenda();
 
 })();
 </script>
-
 </body>
 </html>
