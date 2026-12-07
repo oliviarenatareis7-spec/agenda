@@ -1272,25 +1272,56 @@ function editTask(id) {
 
 function deleteTask(id) {
   const task = tasks.find(item => item.id === id);
-  if (!task) return;
+  if (!task || task.deleted) return;
 
   if (!confirm(`Excluir a tarefa "${task.title}" do dia ${formatDate(task.date)}?`)) {
     return;
   }
 
+  const previousTask = { ...task };
+
+  // Atualização imediata na agenda
   task.deleted = true;
   task.updated_at = new Date().toISOString();
 
   const deletedIds = readDeletedIds();
-  deletedIds.push(id);
-  saveDeletedIds(deletedIds);
+  saveDeletedIds([...deletedIds, id]);
 
   saveLocalTasks();
   renderTasks();
-  syncToCloud();
-  showToast("Tarefa excluída.");
-}
 
+  if (!supabaseClient || !navigator.onLine) {
+    showToast("Exclusão salva no aparelho. Será sincronizada quando houver conexão.");
+    return;
+  }
+
+  try {
+    setSyncStatus("Excluindo...");
+
+    const { error } = await supabaseClient
+      .from(TABLE)
+      .update({
+        deleted: true,
+        updated_at: task.updated_at
+      })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    setSyncStatus("Sincronizado", true);
+    showToast("Tarefa excluída com sucesso.");
+
+  } catch (error) {
+    console.error("Erro ao excluir tarefa no Supabase:", error);
+
+    // Mantém a exclusão local, mas informa que o servidor não confirmou.
+    setSyncStatus("Erro ao excluir");
+    showToast("Exclusão local realizada, mas houve erro na sincronização. Verifique o console.");
+    
+    // Restaura o registro na lista de IDs de exclusão pendentes.
+    saveDeletedIds([...readDeletedIds(), id]);
+  }
+}
 /* ==========================================
    SINCRONIZAÇÃO SUPABASE
 ========================================== */
