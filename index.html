@@ -10,710 +10,275 @@
 <meta name="apple-mobile-web-app-title" content="Minha Agenda">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Minha Agenda</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --primary: #1F5FBF;
-  --primary-dark: #174A96;
-  --primary-light: #EAF2FF;
-  --background: #F3F6FB;
-  --surface: #FFFFFF;
-  --text: #172033;
-  --muted: #718096;
-  --border: #E3E9F2;
-  --green: #16865B;
-  --red: #D64545;
-  --orange: #D97706;
-  --radius: 16px;
-  --shadow: 0 3px 14px rgba(20, 45, 85, .07);
+  --primary:#1F5FBF;
+  --primary-dark:#174A96;
+  --primary-light:#EAF2FF;
+  --background:#F3F6FB;
+  --surface:#fff;
+  --text:#172033;
+  --muted:#718096;
+  --border:#E3E9F2;
+  --green:#16865B;
+  --red:#D64545;
+  --shadow:0 3px 14px rgba(20,45,85,.07);
 }
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
+* {box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body {
+  width:100%;height:100%;margin:0;overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--background);color:var(--text)
 }
-
-html, body {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  background: var(--background);
-  color: var(--text);
-}
-
-body {
-  overscroll-behavior: none;
-}
-
-button, input, select, textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
+body {overscroll-behavior:none}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
 .app {
-  width: 100%;
-  max-width: 760px;
-  height: 100%;
-  height: 100dvh;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--background);
+  width:100%;max-width:760px;height:100%;height:100dvh;
+  margin:0 auto;display:flex;flex-direction:column;
+  overflow:hidden;background:var(--background)
 }
-
-/* CABEÇALHO */
-
 .header {
-  flex-shrink: 0;
-  background: var(--primary);
-  color: white;
-  padding: calc(17px + env(safe-area-inset-top)) 18px 16px;
+  flex-shrink:0;background:var(--primary);color:white;
+  padding:calc(17px + env(safe-area-inset-top)) 18px 16px
 }
-
-.header-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.header h1 {
-  font-size: 22px;
-  margin: 0;
-  font-weight: 750;
-  letter-spacing: -.5px;
-}
-
-.header-subtitle {
-  margin-top: 5px;
-  color: rgba(255,255,255,.8);
-  font-size: 12px;
-}
-
+.header-top {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.header h1 {font-size:22px;margin:0;font-weight:750;letter-spacing:-.5px}
+.header-subtitle {margin-top:5px;color:rgba(255,255,255,.8);font-size:12px}
 .sync-status {
-  font-size: 11px;
-  padding: 6px 9px;
-  border-radius: 20px;
-  background: rgba(255,255,255,.16);
-  white-space: nowrap;
+  font-size:11px;padding:6px 9px;border-radius:20px;
+  background:rgba(255,255,255,.16);white-space:nowrap
 }
-
-.sync-status.online {
-  background: rgba(255,255,255,.2);
-}
-
-.header-date {
-  margin-top: 17px;
-  font-size: 13px;
-  color: rgba(255,255,255,.9);
-}
-
-/* ÁREA DE FILTROS */
-
+.sync-status.online {background:rgba(255,255,255,.2)}
+.header-date {margin-top:17px;font-size:13px;color:rgba(255,255,255,.9)}
 .filters {
-  flex-shrink: 0;
-  background: var(--surface);
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
+  flex-shrink:0;background:var(--surface);padding:12px 14px;
+  border-bottom:1px solid var(--border)
 }
-
-.period-buttons {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-}
-
+.period-buttons {display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .period-button {
-  border: 1px solid var(--border);
-  color: var(--muted);
-  background: white;
-  border-radius: 10px;
-  padding: 9px 5px;
-  font-size: 12px;
-  font-weight: 650;
+  border:1px solid var(--border);color:var(--muted);background:white;
+  border-radius:10px;padding:9px 5px;font-size:12px;font-weight:650
 }
-
 .period-button.active {
-  background: var(--primary-light);
-  border-color: var(--primary);
-  color: var(--primary);
+  background:var(--primary-light);border-color:var(--primary);color:var(--primary)
 }
-
-.date-range {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
-}
-
+.date-range {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .date-range input {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--border);
-  background: #FAFBFD;
-  padding: 9px;
-  border-radius: 9px;
-  color: var(--text);
-  font-size: 12px;
+  width:100%;min-width:0;border:1px solid var(--border);
+  background:#FAFBFD;padding:9px;border-radius:9px;color:var(--text);font-size:12px
 }
-
-.search-box {
-  margin-top: 10px;
-}
-
+.search-box {margin-top:10px}
 .search-box input {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 11px 12px;
-  background: #F8FAFD;
-  outline: none;
-  font-size: 13px;
+  width:100%;border:1px solid var(--border);border-radius:10px;
+  padding:11px 12px;background:#F8FAFD;outline:none;font-size:13px
 }
-
-.search-box input:focus,
-.date-range input:focus,
-.field input:focus,
-.field textarea:focus,
-.field select:focus {
-  border-color: var(--primary);
-  outline: 2px solid rgba(31,95,191,.1);
+.search-box input:focus,.date-range input:focus,.field input:focus,
+.field textarea:focus,.field select:focus {
+  border-color:var(--primary);outline:2px solid rgba(31,95,191,.1)
 }
-
 .status-tabs {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  padding: 10px 0 0;
-  scrollbar-width: none;
+  display:flex;gap:7px;overflow-x:auto;padding:10px 0 0;scrollbar-width:none
 }
-
-.status-tabs::-webkit-scrollbar {
-  display: none;
-}
-
+.status-tabs::-webkit-scrollbar {display:none}
 .status-tab {
-  flex-shrink: 0;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 7px 12px;
-  font-size: 11px;
-  font-weight: 650;
-  color: var(--muted);
-  background: white;
+  flex-shrink:0;border:1px solid var(--border);border-radius:20px;
+  padding:7px 12px;font-size:11px;font-weight:650;color:var(--muted);background:white
 }
-
-.status-tab.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
-}
-
-/* CONTEÚDO ROLÁVEL */
-
+.status-tab.active {background:var(--primary);border-color:var(--primary);color:white}
 .content {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 14px;
+  flex:1;min-height:0;display:flex;flex-direction:column;
+  overflow:hidden;padding:14px
 }
-
 .list-heading {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 11px;
+  flex-shrink:0;display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:11px
 }
-
-.list-heading h2 {
-  font-size: 15px;
-  margin: 0;
-}
-
-.task-count {
-  font-size: 11px;
-  color: var(--muted);
-}
-
+.list-heading h2 {font-size:15px;margin:0}
+.task-count {font-size:11px;color:var(--muted)}
 .task-list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-bottom: 15px;
-  scrollbar-width: thin;
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding-bottom:15px;scrollbar-width:thin
 }
-
 .task-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 13px;
-  margin-bottom: 9px;
-  box-shadow: var(--shadow);
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:13px;padding:13px;margin-bottom:9px;box-shadow:var(--shadow)
 }
-
-.task-main {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
+.task-main {display:flex;align-items:flex-start;gap:10px}
 .task-check {
-  width: 21px;
-  height: 21px;
-  flex-shrink: 0;
-  margin-top: 1px;
-  accent-color: var(--primary);
-  cursor: pointer;
+  width:21px;height:21px;flex-shrink:0;margin-top:1px;
+  accent-color:var(--primary);cursor:pointer
 }
-
-.task-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.task-title {
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.task-title.done {
-  color: #8993A3;
-  text-decoration: line-through;
-}
-
-.task-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
+.task-info {flex:1;min-width:0}
+.task-title {font-size:14px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.task-title.done {color:#8993A3;text-decoration:line-through}
+.task-meta {display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;color:var(--muted);font-size:11px}
 .task-description {
-  margin-top: 8px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #657186;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  margin-top:8px;font-size:12px;line-height:1.5;color:#657186;
+  white-space:pre-wrap;overflow-wrap:anywhere
 }
-
 .task-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-top: 11px;
-  padding-top: 9px;
-  border-top: 1px solid #F0F2F6;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin-top:11px;padding-top:9px;border-top:1px solid #F0F2F6
 }
-
-.priority {
-  font-size: 10px;
-  font-weight: 700;
-  border-radius: 20px;
-  padding: 5px 9px;
-}
-
-.priority.baixa {
-  color: #16865B;
-  background: #E7F7EF;
-}
-
-.priority.media {
-  color: #B7791F;
-  background: #FFF4DB;
-}
-
-.priority.alta {
-  color: #C43D3D;
-  background: #FDEAEA;
-}
-
-.task-actions {
-  display: flex;
-  gap: 6px;
-}
-
+.priority {font-size:10px;font-weight:700;border-radius:20px;padding:5px 9px}
+.priority.baixa {color:#16865B;background:#E7F7EF}
+.priority.media {color:#B7791F;background:#FFF4DB}
+.priority.alta {color:#C43D3D;background:#FDEAEA}
+.task-actions {display:flex;gap:6px}
 .icon-button {
-  border: 1px solid var(--border);
-  background: white;
-  border-radius: 8px;
-  padding: 6px 9px;
-  font-size: 11px;
-  color: #526078;
+  border:1px solid var(--border);background:white;border-radius:8px;
+  padding:6px 9px;font-size:11px;color:#526078
 }
-
-.icon-button.delete {
-  color: var(--red);
-}
-
-.empty-state {
-  text-align: center;
-  padding: 45px 20px;
-  color: var(--muted);
-}
-
-.empty-icon {
-  font-size: 36px;
-  margin-bottom: 10px;
-}
-
-.empty-state strong {
-  display: block;
-  color: var(--text);
-  font-size: 14px;
-  margin-bottom: 5px;
-}
-
-.empty-state p {
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-/* BOTÃO INFERIOR */
-
+.icon-button.delete {color:var(--red)}
+.empty-state {text-align:center;padding:45px 20px;color:var(--muted)}
+.empty-icon {font-size:36px;margin-bottom:10px}
+.empty-state strong {display:block;color:var(--text);font-size:14px;margin-bottom:5px}
+.empty-state p {font-size:12px;line-height:1.5}
 .bottom-bar {
-  flex-shrink: 0;
-  background: white;
-  border-top: 1px solid var(--border);
-  padding: 10px 15px calc(10px + env(safe-area-inset-bottom));
-  display: flex;
-  gap: 9px;
+  flex-shrink:0;background:white;border-top:1px solid var(--border);
+  padding:10px 15px calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px
 }
-
 .add-button {
-  flex: 1;
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  background: var(--primary);
-  color: white;
-  font-weight: 700;
-  font-size: 14px;
-  box-shadow: 0 3px 8px rgba(31,95,191,.2);
+  flex:1;border:none;border-radius:12px;padding:14px;background:var(--primary);
+  color:white;font-weight:700;font-size:14px;box-shadow:0 3px 8px rgba(31,95,191,.2)
 }
-
-.add-button:active {
-  background: var(--primary-dark);
-}
-
+.add-button:active {background:var(--primary-dark)}
 .backup-button {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0 13px;
-  background: white;
-  color: var(--muted);
-  font-size: 12px;
+  border:1px solid var(--border);border-radius:12px;padding:0 13px;
+  background:white;color:var(--muted);font-size:12px
 }
-
-/* MODAL */
-
 .modal {
-  display: none;
-  position: fixed;
-  z-index: 20;
-  inset: 0;
-  background: rgba(13,25,45,.55);
-  align-items: flex-end;
-  justify-content: center;
+  display:none;position:fixed;z-index:20;inset:0;background:rgba(13,25,45,.55);
+  align-items:flex-end;justify-content:center
 }
-
-.modal.open {
-  display: flex;
-}
-
+.modal.open {display:flex}
 .modal-panel {
-  width: 100%;
-  max-width: 650px;
-  max-height: 92dvh;
-  overflow-y: auto;
-  background: white;
-  border-radius: 20px 20px 0 0;
-  padding: 19px 17px calc(20px + env(safe-area-inset-bottom));
+  width:100%;max-width:650px;max-height:92dvh;overflow-y:auto;
+  background:white;border-radius:20px 20px 0 0;
+  padding:19px 17px calc(20px + env(safe-area-inset-bottom))
 }
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 17px;
-}
-
-.modal-header h2 {
-  margin: 0;
-  font-size: 18px;
-}
-
+.modal-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.modal-header h2 {margin:0;font-size:18px}
 .close-button {
-  border: none;
-  background: #F0F3F8;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-size: 19px;
-  color: #526078;
+  border:none;background:#F0F3F8;width:32px;height:32px;
+  border-radius:50%;font-size:19px;color:#526078
 }
-
-.field {
-  margin-bottom: 13px;
+.field {margin-bottom:13px}
+.field label {display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#48566D}
+.field input,.field select,.field textarea {
+  display:block;width:100%;border:1px solid var(--border);border-radius:10px;
+  padding:11px;background:white;color:var(--text);font-size:13px
 }
-
-.field label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 6px;
-  color: #48566D;
-}
-
-.field input,
-.field select,
-.field textarea {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 11px;
-  background: white;
-  color: var(--text);
-  font-size: 13px;
-}
-
-.field textarea {
-  min-height: 75px;
-  resize: vertical;
-}
-
-.two-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.date-add-row {
-  display: flex;
-  gap: 8px;
-}
-
-.date-add-row input {
-  flex: 1;
-  min-width: 0;
-}
-
+.field textarea {min-height:75px;resize:vertical}
+.two-fields {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.date-add-row {display:flex;gap:8px}
+.date-add-row input {flex:1;min-width:0}
 .small-button {
-  border: 1px solid var(--primary);
-  background: var(--primary-light);
-  color: var(--primary);
-  border-radius: 9px;
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 700;
+  border:1px solid var(--primary);background:var(--primary-light);color:var(--primary);
+  border-radius:9px;padding:0 12px;font-size:12px;font-weight:700
 }
-
-.selected-dates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 9px;
-}
-
+.selected-dates {display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .date-chip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--primary-light);
-  color: var(--primary);
-  padding: 6px 8px;
-  border-radius: 20px;
-  font-size: 11px;
+  display:flex;align-items:center;gap:6px;background:var(--primary-light);
+  color:var(--primary);padding:6px 8px;border-radius:20px;font-size:11px
 }
-
-.date-chip button {
-  border: none;
-  background: none;
-  color: var(--primary);
-  padding: 0;
-  font-weight: 800;
+.date-chip button {border:none;background:none;color:var(--primary);padding:0;font-weight:800}
+.form-actions {display:flex;gap:9px;margin-top:19px}
+.cancel-button,.save-button {
+  flex:1;border:none;border-radius:10px;padding:13px;font-size:13px;font-weight:700
 }
-
-.form-actions {
-  display: flex;
-  gap: 9px;
-  margin-top: 19px;
-}
-
-.cancel-button,
-.save-button {
-  flex: 1;
-  border: none;
-  border-radius: 10px;
-  padding: 13px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.cancel-button {
-  background: #EEF1F6;
-  color: #536078;
-}
-
-.save-button {
-  background: var(--primary);
-  color: white;
-}
-
+.cancel-button {background:#EEF1F6;color:#536078}
+.save-button {background:var(--primary);color:white}
 .toast {
-  position: fixed;
-  z-index: 50;
-  bottom: calc(85px + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  background: #172033;
-  color: white;
-  border-radius: 25px;
-  padding: 11px 16px;
-  font-size: 12px;
-  box-shadow: 0 4px 16px rgba(0,0,0,.2);
-  display: none;
-  max-width: 90%;
-  text-align: center;
+  position:fixed;z-index:50;bottom:calc(85px + env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);background:#172033;color:white;
+  border-radius:25px;padding:11px 16px;font-size:12px;
+  box-shadow:0 4px 16px rgba(0,0,0,.2);display:none;max-width:90%;text-align:center
 }
-
-.toast.show {
-  display: block;
+.toast.show {display:block}
+.hidden {display:none!important}
+@media(min-width:700px) {
+  .modal {align-items:center;padding:20px}
+  .modal-panel {border-radius:18px;max-height:90vh}
 }
-
-.hidden {
-  display: none !important;
-}
-
-@media (min-width: 700px) {
-  .modal {
-    align-items: center;
-    padding: 20px;
-  }
-
-  .modal-panel {
-    border-radius: 18px;
-    max-height: 90vh;
-  }
-}
-
-@media (max-height: 650px) {
-  .header {
-    padding-top: calc(10px + env(safe-area-inset-top));
-    padding-bottom: 10px;
-  }
-
-  .header-date {
-    margin-top: 8px;
-  }
-
-  .filters {
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
-  .content {
-    padding-top: 9px;
-  }
+@media(max-height:650px) {
+  .header {padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
+  .header-date {margin-top:8px}
+  .filters {padding-top:8px;padding-bottom:8px}
+  .content {padding-top:9px}
 }
 </style>
 </head>
 
 <body>
 <div class="app">
-
-  <header class="header">
-    <div class="header-top">
-      <div>
-        <h1>Minha Agenda</h1>
-        <div class="header-subtitle">Organize seus dias com facilidade</div>
-      </div>
-      <div id="syncStatus" class="sync-status">Preparando...</div>
+<header class="header">
+  <div class="header-top">
+    <div>
+      <h1>Minha Agenda</h1>
+      <div class="header-subtitle">Organize seus dias com facilidade</div>
     </div>
-    <div class="header-date" id="todayLabel"></div>
-  </header>
+    <div id="syncStatus" class="sync-status">Preparando...</div>
+  </div>
+  <div class="header-date" id="todayLabel"></div>
+</header>
 
-  <section class="filters">
-    <div class="period-buttons">
-      <button class="period-button active" data-period="day">Hoje</button>
-      <button class="period-button" data-period="week">Semana</button>
-      <button class="period-button" data-period="month">Mês</button>
+<section class="filters">
+  <div class="period-buttons">
+    <button class="period-button active" data-period="day">Hoje</button>
+    <button class="period-button" data-period="week">Semana</button>
+    <button class="period-button" data-period="month">Mês</button>
+  </div>
+  <div class="date-range">
+    <input type="date" id="filterStart" aria-label="Data inicial">
+    <input type="date" id="filterEnd" aria-label="Data final">
+  </div>
+  <div class="search-box">
+    <input type="search" id="searchInput" placeholder="Pesquisar tarefas...">
+  </div>
+  <div class="status-tabs">
+    <button class="status-tab active" data-status="ativas">Em aberto</button>
+    <button class="status-tab" data-status="concluida">Concluídas</button>
+    <button class="status-tab" data-status="todos">Todas</button>
+  </div>
+</section>
+
+<main class="content">
+  <div class="list-heading">
+    <h2 id="listTitle">Tarefas de hoje</h2>
+    <span class="task-count" id="taskCount">0 tarefas</span>
+  </div>
+  <div class="task-list" id="taskList">
+    <div class="empty-state">
+      <div class="empty-icon">📅</div>
+      <strong>Carregando sua agenda...</strong>
     </div>
+  </div>
+</main>
 
-    <div class="date-range">
-      <input type="date" id="filterStart" aria-label="Data inicial">
-      <input type="date" id="filterEnd" aria-label="Data final">
-    </div>
-
-    <div class="search-box">
-      <input type="search" id="searchInput" placeholder="Pesquisar tarefas...">
-    </div>
-
-    <div class="status-tabs">
-      <button class="status-tab active" data-status="ativas">Em aberto</button>
-      <button class="status-tab" data-status="concluida">Concluídas</button>
-      <button class="status-tab" data-status="todos">Todas</button>
-    </div>
-  </section>
-
-  <main class="content">
-    <div class="list-heading">
-      <h2 id="listTitle">Tarefas de hoje</h2>
-      <span class="task-count" id="taskCount">0 tarefas</span>
-    </div>
-
-    <div class="task-list" id="taskList">
-      <div class="empty-state">
-        <div class="empty-icon">📅</div>
-        <strong>Carregando sua agenda...</strong>
-      </div>
-    </div>
-  </main>
-
-  <footer class="bottom-bar">
-    <button class="add-button" id="newTaskButton">＋ Nova tarefa</button>
-    <button class="backup-button" id="backupButton">Backup</button>
-  </footer>
+<footer class="bottom-bar">
+  <button class="add-button" id="newTaskButton">＋ Nova tarefa</button>
+  <button class="backup-button" id="backupButton">Backup</button>
+</footer>
 </div>
-
-<!-- MODAL DA TAREFA -->
 
 <div class="modal" id="taskModal">
   <div class="modal-panel">
     <div class="modal-header">
       <h2 id="modalTitle">Nova tarefa</h2>
-      <button class="close-button" id="closeModal">×</button>
+      <button class="close-button" id="closeModal" type="button">×</button>
     </div>
-
     <form id="taskForm">
       <input type="hidden" id="editingId">
-
       <div class="field">
         <label for="taskTitle">Nome da tarefa *</label>
         <input id="taskTitle" type="text" maxlength="150" placeholder="Ex.: Estudar JavaScript" required>
       </div>
-
       <div class="field">
-        <label>Datas do evento *</label>
+        <label for="taskDate">Datas do evento *</label>
         <div class="date-add-row">
           <input type="date" id="taskDate" required>
           <button type="button" class="small-button" id="addDateButton">Adicionar data</button>
@@ -723,13 +288,11 @@ button {
           Adicione várias datas para criar o mesmo evento em dias diferentes.
         </small>
       </div>
-
       <div class="two-fields">
         <div class="field">
           <label for="taskTime">Horário</label>
           <input type="time" id="taskTime">
         </div>
-
         <div class="field">
           <label for="taskPriority">Prioridade</label>
           <select id="taskPriority">
@@ -739,17 +302,14 @@ button {
           </select>
         </div>
       </div>
-
       <div class="field">
         <label for="taskOwner">Categoria</label>
         <input id="taskOwner" type="text" maxlength="80" placeholder="Ex.: Pessoal, Trabalho, Estudos">
       </div>
-
       <div class="field">
         <label for="taskDescription">Descrição / observações</label>
         <textarea id="taskDescription" maxlength="2000" placeholder="Detalhes da tarefa..."></textarea>
       </div>
-
       <div class="form-actions">
         <button type="button" class="cancel-button" id="cancelModal">Cancelar</button>
         <button type="submit" class="save-button" id="saveButton">Salvar tarefa</button>
@@ -762,32 +322,24 @@ button {
 <div class="toast" id="toast"></div>
 
 <script>
-/* ==========================================
-   CONFIGURAÇÃO SUPABASE
-========================================== */
+"use strict";
 
+/* CONFIGURAÇÃO SUPABASE */
 const SUPABASE_URL = "https://bfqzmmlnlorpgehhwyhj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_olJWfaKoqmyPVHEwfo6LNQ_jVD1iB9S";
-
 const TABLE = "agenda_tasks";
 
 let supabaseClient = null;
 
 try {
-  if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
-    supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+  if (window.supabase) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   }
 } catch (error) {
   console.error("Erro ao iniciar Supabase:", error);
 }
 
-/* ==========================================
-   DADOS E ESTADO
-========================================== */
-
+/* ESTADO */
 const STORAGE_KEY = "agenda-tasks";
 const DELETED_KEY = "agenda-deletions";
 
@@ -796,20 +348,24 @@ let selectedDates = [];
 let currentPeriod = "day";
 let currentStatus = "ativas";
 let editingTask = null;
+
 let syncing = false;
+let syncRequested = false;
 let realtimeChannel = null;
+let toastTimer = null;
 
 const $ = id => document.getElementById(id);
 
+/* DATAS E UTILITÁRIOS */
 function localDateString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 function uuid() {
-  if (crypto && crypto.randomUUID) return crypto.randomUUID();
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
     const r = Math.random() * 16 | 0;
     return (c === "x" ? r : (r & 3 | 8)).toString(16);
@@ -818,9 +374,10 @@ function uuid() {
 
 function readLocalTasks() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(saved) ? saved : [];
-  } catch {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (error) {
+    console.error("Erro ao ler dados locais:", error);
     return [];
   }
 }
@@ -828,38 +385,42 @@ function readLocalTasks() {
 function saveLocalTasks() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    return true;
   } catch (error) {
-    console.error("Erro ao salvar tarefas:", error);
-    showToast("Não foi possível salvar no navegador.");
+    console.error("Erro ao salvar dados locais:", error);
+    showToast("Não foi possível salvar no aparelho.");
+    return false;
   }
 }
 
 function readDeletedIds() {
   try {
-    return JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
+    const value = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
+    return Array.isArray(value) ? value.map(String) : [];
   } catch {
     return [];
   }
 }
 
 function saveDeletedIds(ids) {
-  localStorage.setItem(DELETED_KEY, JSON.stringify([...new Set(ids)]));
+  try {
+    localStorage.setItem(DELETED_KEY, JSON.stringify([...new Set(ids.map(String))]));
+  } catch (error) {
+    console.error("Erro ao salvar exclusões pendentes:", error);
+  }
 }
 
 function setSyncStatus(message, online = false) {
-  const el = $("syncStatus");
-  el.textContent = message;
-  el.classList.toggle("online", online);
+  $("syncStatus").textContent = message;
+  $("syncStatus").classList.toggle("online", online);
 }
 
 function showToast(message) {
   const toast = $("toast");
   toast.textContent = message;
   toast.classList.add("show");
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2600);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
 }
 
 function normalizeTask(task) {
@@ -879,39 +440,25 @@ function normalizeTask(task) {
   };
 }
 
-/* ==========================================
-   FORMATAÇÃO
-========================================== */
-
-function formatDate(dateString) {
-  if (!dateString) return "";
-  const [year, month, day] = dateString.split("-");
+function formatDate(value) {
+  if (!value) return "";
+  const [year, month, day] = value.split("-");
   return `${day}/${month}/${year}`;
 }
 
 function formatToday() {
   return new Intl.DateTimeFormat("pt-BR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
   }).format(new Date());
 }
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
   })[char]);
 }
 
-/* ==========================================
-   PERÍODOS E FILTROS
-========================================== */
-
+/* FILTROS */
 function startOfWeek(date) {
   const result = new Date(date);
   const day = result.getDay();
@@ -949,17 +496,14 @@ function applyPeriod(period) {
 
   $("filterStart").value = localDateString(start);
   $("filterEnd").value = localDateString(end);
-
   renderTasks();
 }
 
 function updatePeriodFromManualDates() {
   currentPeriod = "custom";
-
   document.querySelectorAll(".period-button").forEach(button => {
     button.classList.remove("active");
   });
-
   renderTasks();
 }
 
@@ -971,27 +515,17 @@ function getFilteredTasks() {
   return tasks
     .filter(task => !task.deleted)
     .filter(task => {
-      // O período é sempre aplicado, inclusive durante a pesquisa.
       if (start && task.date < start) return false;
       if (end && task.date > end) return false;
 
       if (currentStatus === "ativas" && task.status === "concluida") return false;
       if (currentStatus === "concluida" && task.status !== "concluida") return false;
 
-      if (currentStatus === "andamento" && task.status !== "andamento") return false;
-      if (currentStatus === "pendente" && task.status !== "pendente") return false;
-
       if (search) {
-        const content = [
-          task.title,
-          task.description,
-          task.owner,
-          task.priority
-        ].join(" ").toLowerCase();
-
+        const content = [task.title, task.description, task.owner, task.priority]
+          .join(" ").toLowerCase();
         if (!content.includes(search)) return false;
       }
-
       return true;
     })
     .sort((a, b) => {
@@ -1017,10 +551,7 @@ function updateListTitle() {
   }
 }
 
-/* ==========================================
-   RENDERIZAÇÃO
-========================================== */
-
+/* RENDERIZAÇÃO */
 function renderTasks() {
   const filtered = getFilteredTasks();
   const list = $("taskList");
@@ -1035,9 +566,9 @@ function renderTasks() {
       <div class="empty-state">
         <div class="empty-icon">📅</div>
         <strong>Nenhuma tarefa encontrada</strong>
-        <p>Não há tarefas para esse período ou filtro.<br>Você pode adicionar uma nova tarefa.</p>
-      </div>
-    `;
+        <p>Não há tarefas para esse período ou filtro.<br>
+        Você pode adicionar uma nova tarefa.</p>
+      </div>`;
     return;
   }
 
@@ -1045,64 +576,46 @@ function renderTasks() {
     const done = task.status === "concluida";
     const priority = ["baixa", "media", "alta"].includes(task.priority)
       ? task.priority : "media";
+    const id = escapeHTML(task.id);
 
     return `
       <article class="task-card">
         <div class="task-main">
-          <input
-            class="task-check"
-            type="checkbox"
-            ${done ? "checked" : ""}
-            aria-label="Concluir tarefa"
-            onchange="toggleTask('${task.id}')"
-          >
-
+          <input class="task-check" type="checkbox" ${done ? "checked" : ""}
+            aria-label="Concluir tarefa" onchange="toggleTask('${id}')">
           <div class="task-info">
-            <div class="task-title ${done ? "done" : ""}">
-              ${escapeHTML(task.title)}
-            </div>
-
+            <div class="task-title ${done ? "done" : ""}">${escapeHTML(task.title)}</div>
             <div class="task-meta">
               <span>📅 ${formatDate(task.date)}</span>
               ${task.time ? `<span>🕒 ${escapeHTML(task.time)}</span>` : ""}
               ${task.owner ? `<span>📁 ${escapeHTML(task.owner)}</span>` : ""}
             </div>
-
-            ${task.description ? `
-              <div class="task-description">${escapeHTML(task.description)}</div>
-            ` : ""}
+            ${task.description
+              ? `<div class="task-description">${escapeHTML(task.description)}</div>`
+              : ""}
           </div>
         </div>
-
         <div class="task-footer">
           <span class="priority ${priority}">
             ${priority === "alta" ? "Alta" : priority === "baixa" ? "Baixa" : "Média"}
           </span>
-
           <div class="task-actions">
-            <button class="icon-button" onclick="editTask('${task.id}')">Editar</button>
-            <button class="icon-button delete" onclick="deleteTask('${task.id}')">Excluir</button>
+            <button class="icon-button" onclick="editTask('${id}')">Editar</button>
+            <button class="icon-button delete" onclick="deleteTask('${id}')">Excluir</button>
           </div>
         </div>
-      </article>
-    `;
+      </article>`;
   }).join("");
 }
 
-/* ==========================================
-   MODAL E DATAS MÚLTIPLAS
-========================================== */
-
+/* MODAL E DATAS MÚLTIPLAS */
 function renderSelectedDates() {
-  $("selectedDates").innerHTML = selectedDates
-    .slice()
-    .sort()
-    .map(date => `
-      <span class="date-chip">
-        ${formatDate(date)}
-        ${editingTask ? "" : `<button type="button" aria-label="Remover data" onclick="removeSelectedDate('${date}')">×</button>`}
-      </span>
-    `).join("");
+  $("selectedDates").innerHTML = selectedDates.slice().sort().map(date => `
+    <span class="date-chip">
+      ${formatDate(date)}
+      ${editingTask ? "" : `<button type="button" aria-label="Remover data"
+        onclick="removeSelectedDate('${date}')">×</button>`}
+    </span>`).join("");
 }
 
 function removeSelectedDate(date) {
@@ -1113,21 +626,15 @@ function removeSelectedDate(date) {
 
 function addSelectedDate() {
   const date = $("taskDate").value;
-
   if (!date) {
     showToast("Escolha uma data primeiro.");
     return;
   }
-
   if (editingTask) {
     showToast("Para editar uma ocorrência, altere a data no campo.");
     return;
   }
-
-  if (!selectedDates.includes(date)) {
-    selectedDates.push(date);
-  }
-
+  if (!selectedDates.includes(date)) selectedDates.push(date);
   $("taskDate").value = "";
   renderSelectedDates();
 }
@@ -1135,7 +642,6 @@ function addSelectedDate() {
 function openModal(task = null) {
   editingTask = task;
   selectedDates = [];
-
   $("taskForm").reset();
   $("editingId").value = task ? task.id : "";
   $("modalTitle").textContent = task ? "Editar tarefa" : "Nova tarefa";
@@ -1167,7 +673,7 @@ function closeModal() {
   selectedDates = [];
 }
 
-function saveTask(event) {
+async function saveTask(event) {
   event.preventDefault();
 
   const title = $("taskTitle").value.trim();
@@ -1201,15 +707,12 @@ function saveTask(event) {
     saveLocalTasks();
     renderTasks();
     closeModal();
-    syncToCloud();
     showToast("Tarefa atualizada.");
+    await syncToCloud();
     return;
   }
 
-  if (date && !selectedDates.includes(date)) {
-    selectedDates.push(date);
-  }
-
+  if (date && !selectedDates.includes(date)) selectedDates.push(date);
   const dates = [...new Set(selectedDates)].sort();
 
   if (!dates.length) {
@@ -1239,92 +742,88 @@ function saveTask(event) {
   saveLocalTasks();
   renderTasks();
   closeModal();
-  syncToCloud();
-
-  showToast(
-    dates.length === 1
-      ? "Tarefa salva."
-      : `${dates.length} ocorrências criadas.`
-  );
+  showToast(dates.length === 1 ? "Tarefa salva." : `${dates.length} ocorrências criadas.`);
+  await syncToCloud();
 }
 
-/* ==========================================
-   AÇÕES DAS TAREFAS
-========================================== */
-
-function toggleTask(id) {
+/* AÇÕES */
+async function toggleTask(id) {
   const task = tasks.find(item => item.id === id);
-  if (!task) return;
+  if (!task || task.deleted) return;
 
   task.status = task.status === "concluida" ? "pendente" : "concluida";
   task.updated_at = new Date().toISOString();
 
   saveLocalTasks();
   renderTasks();
-  syncToCloud();
+  await syncToCloud();
 }
 
 function editTask(id) {
   const task = tasks.find(item => item.id === id);
-  if (!task) return;
-  openModal(task);
+  if (task && !task.deleted) openModal(task);
 }
 
-function deleteTask(id) {
+/* EXCLUSÃO COM CONFIRMAÇÃO REAL */
+async function deleteTask(id) {
   const task = tasks.find(item => item.id === id);
   if (!task || task.deleted) return;
 
-  if (!confirm(`Excluir a tarefa "${task.title}" do dia ${formatDate(task.date)}?`)) {
-    return;
-  }
+  const confirmed = confirm(
+    `Excluir a tarefa "${task.title}" do dia ${formatDate(task.date)}?`
+  );
+  if (!confirmed) return;
 
-  const previousTask = { ...task };
-
-  // Atualização imediata na agenda
+  // Marca localmente para que ela desapareça imediatamente.
   task.deleted = true;
   task.updated_at = new Date().toISOString();
 
-  const deletedIds = readDeletedIds();
-  saveDeletedIds([...deletedIds, id]);
-
+  saveDeletedIds([...readDeletedIds(), id]);
   saveLocalTasks();
   renderTasks();
 
   if (!supabaseClient || !navigator.onLine) {
-    showToast("Exclusão salva no aparelho. Será sincronizada quando houver conexão.");
+    setSyncStatus("Pendente");
+    showToast("Exclusão salva neste aparelho. Será sincronizada quando houver internet.");
     return;
   }
 
-  try {
-    setSyncStatus("Excluindo...");
+  setSyncStatus("Excluindo...");
 
-    const { error } = await supabaseClient
+  try {
+    const { data, error } = await supabaseClient
       .from(TABLE)
       .update({
         deleted: true,
         updated_at: task.updated_at
       })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id");
 
     if (error) throw error;
 
+    // O PostgREST pode não retornar erro quando a RLS bloqueia a linha.
+    if (!data || data.length === 0) {
+      throw new Error(
+        "Nenhuma linha foi atualizada. Verifique as políticas RLS de UPDATE e SELECT."
+      );
+    }
+
     setSyncStatus("Sincronizado", true);
-    showToast("Tarefa excluída com sucesso.");
+    showToast("Tarefa excluída e confirmada no servidor.");
 
   } catch (error) {
-    console.error("Erro ao excluir tarefa no Supabase:", error);
-
-    // Mantém a exclusão local, mas informa que o servidor não confirmou.
-    setSyncStatus("Erro ao excluir");
-    showToast("Exclusão local realizada, mas houve erro na sincronização. Verifique o console.");
-    
-    // Restaura o registro na lista de IDs de exclusão pendentes.
-    saveDeletedIds([...readDeletedIds(), id]);
+    console.error("Erro ao excluir no Supabase:", error);
+    setSyncStatus("Pendente");
+    showToast("Exclusão local salva, mas não confirmada no servidor. Verifique as permissões RLS.");
   }
 }
-/* ==========================================
-   SINCRONIZAÇÃO SUPABASE
-========================================== */
+
+/* MESCLAGEM */
+function timestamp(task) {
+  const value = new Date(task.updated_at || task.created).getTime();
+  return Number.isFinite(value) ? value : 0;
+}
 
 function mergeTasks(localTasks, cloudTasks) {
   const map = new Map();
@@ -1333,15 +832,7 @@ function mergeTasks(localTasks, cloudTasks) {
     const task = normalizeTask(raw);
     const existing = map.get(task.id);
 
-    if (!existing) {
-      map.set(task.id, task);
-      return;
-    }
-
-    const oldTime = new Date(existing.updated_at || existing.created).getTime();
-    const newTime = new Date(task.updated_at || task.created).getTime();
-
-    if (newTime >= oldTime) {
+    if (!existing || timestamp(task) >= timestamp(existing)) {
       map.set(task.id, task);
     }
   });
@@ -1349,6 +840,81 @@ function mergeTasks(localTasks, cloudTasks) {
   return [...map.values()];
 }
 
+/* CONVERSÃO PARA O FORMATO DO BANCO */
+function toCloudRecord(task, deletedIds) {
+  return {
+    id: task.id,
+    event_id: task.event_id || task.id,
+    title: task.title,
+    date: task.date,
+    time: task.time || null,
+    owner: task.owner || null,
+    priority: task.priority,
+    status: task.status,
+    description: task.description || null,
+    created: task.created,
+    updated_at: task.updated_at,
+    deleted: Boolean(task.deleted || deletedIds.has(task.id))
+  };
+}
+
+/* SINCRONIZAÇÃO COM FILA */
+async function syncToCloud() {
+  if (!supabaseClient || !navigator.onLine) {
+    setSyncStatus("Offline");
+    return;
+  }
+
+  // Se já existe sincronização, registra que outra rodada será necessária.
+  if (syncing) {
+    syncRequested = true;
+    return;
+  }
+
+  syncing = true;
+  setSyncStatus("Salvando...");
+
+  try {
+    do {
+      syncRequested = false;
+
+      const deletedIds = new Set(readDeletedIds());
+      const snapshot = tasks.map(task => ({ ...task }));
+      const records = snapshot.map(task => toCloudRecord(task, deletedIds));
+
+      for (let i = 0; i < records.length; i += 100) {
+        const batch = records.slice(i, i + 100);
+        if (!batch.length) continue;
+
+        const { error } = await supabaseClient
+          .from(TABLE)
+          .upsert(batch, { onConflict: "id" });
+
+        if (error) throw error;
+      }
+
+      // Se alguma ação aconteceu durante o envio, repete com os dados atuais.
+      if (syncRequested) continue;
+
+    } while (syncRequested);
+
+    setSyncStatus("Sincronizado", true);
+
+  } catch (error) {
+    console.error("Erro ao sincronizar:", error);
+    setSyncStatus("Pendente");
+  } finally {
+    syncing = false;
+
+    // Não perde pedidos feitos enquanto a sincronização estava ocupada.
+    if (syncRequested) {
+      syncRequested = false;
+      void syncToCloud();
+    }
+  }
+}
+
+/* CARREGAMENTO DA NUVEM */
 async function loadFromCloud() {
   if (!supabaseClient || !navigator.onLine) return;
 
@@ -1362,79 +928,26 @@ async function loadFromCloud() {
 
     if (error) throw error;
 
-    const cloudTasks = (data || []).map(normalizeTask);
-    tasks = mergeTasks(tasks, cloudTasks);
+    tasks = mergeTasks(tasks, (data || []).map(normalizeTask));
 
-    // Reaplica exclusões locais para que não reapareçam após sincronização.
-    const deletedIds = readDeletedIds();
-    tasks = tasks.map(task => {
-      if (deletedIds.includes(task.id)) {
-        return { ...task, deleted: true };
-      }
-      return task;
-    });
+    const deletedIds = new Set(readDeletedIds());
+    tasks = tasks.map(task =>
+      deletedIds.has(task.id) ? { ...task, deleted: true } : task
+    );
 
     saveLocalTasks();
     renderTasks();
+
+    // Envia para a nuvem as tarefas locais que ainda não estavam lá.
     await syncToCloud();
-    setSyncStatus("Sincronizado", true);
 
   } catch (error) {
     console.error("Erro ao carregar Supabase:", error);
-    setSyncStatus("Offline");
+    setSyncStatus("Erro de sincronização");
   }
 }
 
-async function syncToCloud() {
-  if (!supabaseClient || !navigator.onLine || syncing) return;
-
-  syncing = true;
-  setSyncStatus("Salvando...");
-
-  try {
-    const deletedIds = readDeletedIds();
-
-    const records = tasks.map(task => ({
-      id: task.id,
-      event_id: task.event_id || task.id,
-      title: task.title,
-      date: task.date,
-      time: task.time || null,
-      owner: task.owner || null,
-      priority: task.priority,
-      status: task.status,
-      description: task.description || null,
-      created: task.created,
-      updated_at: task.updated_at,
-      deleted: Boolean(task.deleted || deletedIds.includes(task.id))
-    }));
-
-    // Envia em lotes para evitar requisições muito grandes.
-    for (let i = 0; i < records.length; i += 100) {
-      const batch = records.slice(i, i + 100);
-      if (!batch.length) continue;
-
-      const { error } = await supabaseClient
-        .from(TABLE)
-        .upsert(batch, { onConflict: "id" });
-
-      if (error) throw error;
-    }
-
-    setSyncStatus("Sincronizado", true);
-
-  } catch (error) {
-    console.error("Erro ao sincronizar:", error);
-    setSyncStatus("Pendente");
-  } finally {
-    syncing = false;
-  }
-}
-
-/* ==========================================
-   ATUALIZAÇÕES EM TEMPO REAL
-========================================== */
-
+/* ATUALIZAÇÃO EM TEMPO REAL */
 function startRealtime() {
   if (!supabaseClient || realtimeChannel) return;
 
@@ -1442,21 +955,21 @@ function startRealtime() {
     .channel("agenda-changes")
     .on(
       "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: TABLE
-      },
-      async () => {
-        // Atualiza os dados quando outra sessão modifica a agenda.
-        await refreshCloudData();
+      { event: "*", schema: "public", table: TABLE },
+      () => {
+        void refreshCloudData();
       }
     )
     .subscribe();
 }
 
 async function refreshCloudData() {
-  if (!supabaseClient || !navigator.onLine || syncing) return;
+  if (!supabaseClient || !navigator.onLine) return;
+
+  if (syncing) {
+    syncRequested = true;
+    return;
+  }
 
   try {
     const { data, error } = await supabaseClient
@@ -1468,23 +981,20 @@ async function refreshCloudData() {
 
     tasks = mergeTasks(tasks, (data || []).map(normalizeTask));
 
-    const deletedIds = readDeletedIds();
-    tasks = tasks.map(task => deletedIds.includes(task.id)
-      ? { ...task, deleted: true }
-      : task
+    const deletedIds = new Set(readDeletedIds());
+    tasks = tasks.map(task =>
+      deletedIds.has(task.id) ? { ...task, deleted: true } : task
     );
 
     saveLocalTasks();
     renderTasks();
+
   } catch (error) {
     console.error("Erro ao atualizar agenda:", error);
   }
 }
 
-/* ==========================================
-   BACKUP E RESTAURAÇÃO
-========================================== */
-
+/* BACKUP E RESTAURAÇÃO */
 function exportBackup() {
   const backup = {
     app: "Minha Agenda",
@@ -1500,12 +1010,15 @@ function exportBackup() {
   );
 
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `minha-agenda-backup-${localDateString()}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
+  const link = document.createElement("a");
 
+  link.href = url;
+  link.download = `minha-agenda-backup-${localDateString()}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   showToast("Backup exportado.");
 }
 
@@ -1517,29 +1030,26 @@ function importBackup(file) {
   reader.onload = async () => {
     try {
       const content = JSON.parse(reader.result);
-      const imported = Array.isArray(content)
-        ? content
-        : content.tasks;
+      const imported = Array.isArray(content) ? content : content.tasks;
 
       if (!Array.isArray(imported)) {
         throw new Error("Arquivo inválido.");
       }
 
-      if (!confirm(`Importar ${imported.length} tarefas? Os dados serão mesclados com sua agenda atual.`)) {
-        return;
-      }
+      if (!confirm(
+        `Importar ${imported.length} tarefas? Os dados serão mesclados com sua agenda atual.`
+      )) return;
 
-      tasks = mergeTasks(
-        tasks,
-        imported.map(normalizeTask)
-      );
+      tasks = mergeTasks(tasks, imported.map(normalizeTask));
 
       if (Array.isArray(content.deletedIds)) {
-        saveDeletedIds([
-          ...readDeletedIds(),
-          ...content.deletedIds
-        ]);
+        saveDeletedIds([...readDeletedIds(), ...content.deletedIds]);
       }
+
+      const deletedIds = new Set(readDeletedIds());
+      tasks = tasks.map(task =>
+        deletedIds.has(task.id) ? { ...task, deleted: true } : task
+      );
 
       saveLocalTasks();
       renderTasks();
@@ -1547,40 +1057,32 @@ function importBackup(file) {
       showToast("Backup importado.");
 
     } catch (error) {
-      console.error(error);
+      console.error("Erro ao importar backup:", error);
       showToast("Não foi possível importar esse arquivo.");
+    } finally {
+      $("importFile").value = "";
     }
-
-    $("importFile").value = "";
   };
 
   reader.readAsText(file);
 }
 
-/* ==========================================
-   INSTALAÇÃO COMO APLICATIVO
-========================================== */
-
+/* INSTALAÇÃO */
 let installPrompt = null;
 
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   installPrompt = event;
-  showInstallButton();
+
+  if (!$("installButton")) {
+    const button = document.createElement("button");
+    button.id = "installButton";
+    button.className = "backup-button";
+    button.textContent = "Instalar";
+    button.addEventListener("click", installApp);
+    document.querySelector(".bottom-bar").appendChild(button);
+  }
 });
-
-function showInstallButton() {
-  if ($("installButton")) return;
-
-  const button = document.createElement("button");
-  button.id = "installButton";
-  button.className = "backup-button";
-  button.textContent = "Instalar";
-  button.addEventListener("click", installApp);
-
-  $("bottomBarPlaceholder");
-  document.querySelector(".bottom-bar").appendChild(button);
-}
 
 async function installApp() {
   if (!installPrompt) {
@@ -1591,19 +1093,12 @@ async function installApp() {
   installPrompt.prompt();
   await installPrompt.userChoice;
   installPrompt = null;
-
-  const button = $("installButton");
-  if (button) button.remove();
+  $("installButton")?.remove();
 }
 
-/* ==========================================
-   EVENTOS
-========================================== */
-
+/* EVENTOS */
 document.querySelectorAll(".period-button").forEach(button => {
-  button.addEventListener("click", () => {
-    applyPeriod(button.dataset.period);
-  });
+  button.addEventListener("click", () => applyPeriod(button.dataset.period));
 });
 
 document.querySelectorAll(".status-tab").forEach(button => {
@@ -1633,17 +1128,12 @@ $("taskModal").addEventListener("click", event => {
 });
 
 $("backupButton").addEventListener("click", () => {
-  const action = confirm(
-    "Deseja exportar um backup?\n\n" +
-    "OK = Exportar backup\n" +
-    "Cancelar = Importar backup"
+  const exportIt = confirm(
+    "Deseja exportar um backup?\n\nOK = Exportar backup\nCancelar = Importar backup"
   );
 
-  if (action) {
-    exportBackup();
-  } else {
-    $("importFile").click();
-  }
+  if (exportIt) exportBackup();
+  else $("importFile").click();
 });
 
 $("importFile").addEventListener("change", event => {
@@ -1653,24 +1143,20 @@ $("importFile").addEventListener("change", event => {
 window.addEventListener("online", async () => {
   setSyncStatus("Conectado", true);
   await loadFromCloud();
+  startRealtime();
 });
 
 window.addEventListener("offline", () => {
   setSyncStatus("Offline");
 });
 
-/* ==========================================
-   INICIALIZAÇÃO
-========================================== */
-
+/* INICIALIZAÇÃO */
 async function init() {
   $("todayLabel").textContent = formatToday();
 
-  // Primeiro carrega os dados locais para abrir rapidamente.
+  // Primeiro abre os dados locais: não depende da internet.
   tasks = readLocalTasks().map(normalizeTask);
   renderTasks();
-
-  // O filtro inicial é sempre o dia atual.
   applyPeriod("day");
 
   if (supabaseClient) {
@@ -1684,9 +1170,9 @@ async function init() {
     setSyncStatus("Salvo no aparelho");
   }
 
-  // Tenta sincronizar periodicamente enquanto estiver conectado.
+  // Sincronização periódica para recuperar alterações pendentes.
   setInterval(() => {
-    if (navigator.onLine) syncToCloud();
+    if (navigator.onLine) void syncToCloud();
   }, 60000);
 }
 
@@ -1694,3 +1180,4 @@ init();
 </script>
 </body>
 </html>
+
