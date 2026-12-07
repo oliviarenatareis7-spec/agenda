@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F5FBF">
+<title>Agenda</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%93%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#EEF2F6;--card:#fff;--ink:#14202B;--mute:#5B6B7A;--line:#D5DDE6;--acc:#1F5FBF;--onacc:#fff;--hi:#C2362B;--mid:#B07800;--lo:#2E8B57;--sh:0 1px 2px rgba(20,32,43,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1720;--card:#18232F;--ink:#E8EEF4;--mute:#9AABBB;--line:#2A3846;--acc:#5B9BFF;--onacc:#0F1720;--hi:#FF7B6E;--mid:#E6B040;--lo:#5CC98A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1720;--card:#18232F;--ink:#E8EEF4;--mute:#9AABBB;--line:#2A3846;--acc:#5B9BFF;--onacc:#0F1720;--hi:#FF7B6E;--mid:#E6B040;--lo:#5CC98A;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 110px}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;box-shadow:var(--sh)}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--mute)}
+.stat.late b{color:var(--hi)}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 14px}
+.filters input{grid-column:1/-1}
+.filters select{padding:10px 8px}
+.task{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--mute);border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:var(--sh)}
+.task.alta{border-left-color:var(--hi)}.task.media{border-left-color:var(--mid)}.task.baixa{border-left-color:var(--lo)}
+.task.done .tt{text-decoration:line-through;color:var(--mute)}
+.top{display:flex;gap:10px;align-items:flex-start}
+.chk{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--acc);background:transparent;display:grid;place-items:center;padding:0;cursor:pointer;font-size:18px;color:var(--onacc)}
+.done .chk{background:var(--acc)}
+.tt{font-weight:650;font-size:17px;word-break:break-word}
+.meta{color:var(--mute);font-size:13px;margin-top:2px}
+.meta .late{color:var(--hi);font-weight:650}
+.desc{margin:8px 0 0;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--mute)}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:650}
+.btn.del{color:var(--hi)}
+.sp{flex:1}
+.empty{text-align:center;color:var(--mute);padding:36px 10px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:56px;padding:0 22px;border-radius:28px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+.ov{position:fixed;inset:0;background:rgba(10,20,30,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 12px;font-size:20px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foot{display:flex;gap:8px;margin-top:16px}.foot .btn{flex:1}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.appbar{background:var(--acc);color:var(--onacc);border-radius:12px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.appbar b{font-size:16px}.appbar .btn{background:var(--card);color:var(--ink);border-color:var(--card);font-weight:650;display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:4px}
+.warn{background:var(--card);border:1px solid var(--hi);border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Minha agenda</h1>
+  <p class="sub" id="today"></p>
+  <div id="app"></div>
+  <div id="warn"></div>
+  <div class="stats" id="stats"></div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Pesquisar tarefas" aria-label="Pesquisar tarefas">
+    <select id="fs" aria-label="Filtrar por status"><option value="">Todos os status</option><option value="pendente">Pendente</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option></select>
+    <select id="fp" aria-label="Filtrar por prioridade"><option value="">Toda prioridade</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select>
+    <input id="fd" type="date" aria-label="Filtrar por data">
+  </div>
+  <div id="list"></div>
+  <div class="tools">
+    <button class="btn" id="exp">Exportar backup</button>
+    <button class="btn" id="imp">Importar backup</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+  <p class="note" id="stor"></p>
+</div>
+<button class="btn pri fab" id="add">+ Nova tarefa</button>
+
+<div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ft">
+  <h2 id="ft">Nova tarefa</h2>
+  <label for="t">Título</label><input id="t" maxlength="120">
+  <div class="g2"><div><label for="d">Data</label><input id="d" type="date"></div><div><label for="h">Horário</label><input id="h" type="time"></div></div>
+  <label for="r">Responsável</label><input id="r" maxlength="60">
+  <div class="g2"><div><label for="p">Prioridade</label><select id="p"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
+  <div><label for="s">Status</label><select id="s"><option value="pendente">Pendente</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option></select></div></div>
+  <label for="e">Descrição</label><textarea id="e"></textarea>
+  <p class="note" id="err" style="color:var(--hi)"></p>
+  <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn pri" id="save">Salvar tarefa</button></div>
+</div></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var tasks=[],db=null,editId=null,delId=null,memOnly=false;
+var SL={pendente:'Pendente',andamento:'Em andamento',concluida:'Concluída'},PL={alta:'Alta',media:'Média',baixa:'Baixa'};
+
+function openDB(){return new Promise(function(res,rej){
+  if(!window.indexedDB){rej(new Error('sem IndexedDB'));return}
+  var r=indexedDB.open('agenda-db',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('tasks',{keyPath:'id'})};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
+})}
+function tx(mode,fn){return new Promise(function(res,rej){
+  if(!db){res();return}
+  var t=db.transaction('tasks',mode),s=t.objectStore('tasks');fn(s);
+  t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)};
+})}
+function loadAll(){return new Promise(function(res,rej){
+  if(!db){res([]);return}
+  var q=db.transaction('tasks').objectStore('tasks').getAll();
+  q.onsuccess=function(){res(q.result||[])};q.onerror=function(){rej(q.error)};
+})}
+function put(t){return tx('readwrite',function(s){s.put(t)}).catch(fail)}
+function remove(id){return tx('readwrite',function(s){s.delete(id)}).catch(fail)}
+function fail(){$('warn').innerHTML='<div class="warn">Não foi possível salvar no aparelho. Exporte um backup agora para não perder as tarefas.</div>'}
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmt(d){if(!d)return'';var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function late(t){return t.status!=='concluida'&&t.date&&t.date<iso(new Date())}
+
+function render(){
+  var today=iso(new Date());
+  var c={tot:tasks.length,pen:0,and:0,late:0};
+  tasks.forEach(function(t){if(t.status==='pendente')c.pen++;if(t.status==='andamento')c.and++;if(late(t))c.late++});
+  $('stats').innerHTML='<div class="stat"><b>'+c.tot+'</b><span>Total</span></div><div class="stat"><b>'+c.pen+'</b><span>Pendentes</span></div><div class="stat"><b>'+c.and+'</b><span>Em andamento</span></div><div class="stat late"><b>'+c.late+'</b><span>Atrasadas</span></div>';
+  var q=$('q').value.trim().toLowerCase(),fs=$('fs').value,fp=$('fp').value,fd=$('fd').value;
+  var rank={alta:0,media:1,baixa:2};
+  var list=tasks.filter(function(t){
+    if(fs&&t.status!==fs)return false;if(fp&&t.priority!==fp)return false;if(fd&&t.date!==fd)return false;
+    if(q&&(t.title+' '+t.desc+' '+t.owner).toLowerCase().indexOf(q)<0)return false;return true;
+  }).sort(function(a,b){
+    var da=a.status==='concluida'?1:0,db_=b.status==='concluida'?1:0;if(da!==db_)return da-db_;
+    var x=(a.date||'9999')+(a.time||'99:99'),y=(b.date||'9999')+(b.time||'99:99');if(x!==y)return x<y?-1:1;
+    return rank[a.priority]-rank[b.priority];
+  });
+  if(!list.length){$('list').innerHTML='<div class="empty">'+(tasks.length?'Nenhuma tarefa com esses filtros.':'Nenhuma tarefa ainda. Toque em “Nova tarefa” para começar.')+'</div>';return}
+  $('list').innerHTML=list.map(function(t){
+    var when=[t.date?fmt(t.date):'',t.time||''].filter(Boolean).join(' às ');
+    var del=delId===t.id;
+    return '<div class="task '+t.priority+(t.status==='concluida'?' done':'')+'">'+
+      '<div class="top"><button class="chk" data-a="tog" data-id="'+t.id+'" aria-label="Marcar como concluída">'+(t.status==='concluida'?'✓':'')+'</button>'+
+      '<div style="flex:1;min-width:0"><div class="tt">'+esc(t.title)+'</div>'+
+      '<div class="meta">'+(when?esc(when):'Sem data')+(late(t)?' <span class="late">Atrasada</span>':'')+(t.owner?' · '+esc(t.owner):'')+'</div></div></div>'+
+      (t.desc?'<p class="desc">'+esc(t.desc)+'</p>':'')+
+      '<div class="row"><span class="pill">'+PL[t.priority]+'</span><span class="pill">'+SL[t.status]+'</span><span class="sp"></span>'+
+      (del?'<button class="btn del" data-a="delok" data-id="'+t.id+'">Excluir mesmo</button><button class="btn" data-a="delno">Voltar</button>'
+          :'<button class="btn" data-a="edit" data-id="'+t.id+'">Editar</button><button class="btn del" data-a="del" data-id="'+t.id+'">Excluir</button>')+
+      '</div></div>';
+  }).join('');
+}
+
+function openForm(t){
+  editId=t?t.id:null;$('ft').textContent=t?'Editar tarefa':'Nova tarefa';$('err').textContent='';
+  $('t').value=t?t.title:'';$('d').value=t?t.date:iso(new Date());$('h').value=t?t.time:'';
+  $('r').value=t?t.owner:'';$('p').value=t?t.priority:'media';$('s').value=t?t.status:'pendente';$('e').value=t?t.desc:'';
+  $('ov').classList.add('on');setTimeout(function(){$('t').focus()},50);
+}
+function closeForm(){$('ov').classList.remove('on')}
+
+$('add').onclick=function(){openForm(null)};
+$('cancel').onclick=closeForm;
+$('ov').onclick=function(e){if(e.target===$('ov'))closeForm()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeForm()});
+$('save').onclick=function(){
+  var title=$('t').value.trim();
+  if(!title){$('err').textContent='Escreva um título para a tarefa.';$('t').focus();return}
+  var t={id:editId||uid(),title:title,date:$('d').value,time:$('h').value,owner:$('r').value.trim(),priority:$('p').value,status:$('s').value,desc:$('e').value.trim(),created:Date.now()};
+  var i=tasks.findIndex(function(x){return x.id===t.id});
+  if(i>=0){t.created=tasks[i].created;tasks[i]=t}else tasks.push(t);
+  put(t);closeForm();render();
+};
+$('list').onclick=function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var a=b.dataset.a,id=b.dataset.id,t=tasks.find(function(x){return x.id===id});
+  if(a==='tog'&&t){t.status=t.status==='concluida'?'pendente':'concluida';put(t);render()}
+  else if(a==='edit'&&t)openForm(t);
+  else if(a==='del'){delId=id;render()}
+  else if(a==='delno'){delId=null;render()}
+  else if(a==='delok'){tasks=tasks.filter(function(x){return x.id!==id});delId=null;remove(id);render()}
+};
+['q','fs','fp','fd'].forEach(function(i){$(i).oninput=render;$(i).onchange=render});
+
+$('exp').onclick=function(){
+  try{
+    var blob=new Blob([JSON.stringify({app:'agenda',version:1,exported:new Date().toISOString(),tasks:tasks},null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='agenda-backup-'+iso(new Date())+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+  }catch(err){$('warn').innerHTML='<div class="warn">Não foi possível exportar neste navegador. Abra a agenda no Chrome ou no Safari e tente de novo.</div>'}
+};
+$('imp').onclick=function(){$('file').click()};
+$('file').onchange=function(){
+  var f=this.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result),arr=Array.isArray(d)?d:d.tasks;if(!Array.isArray(arr))throw 0;
+      var n=0;arr.forEach(function(t){if(!t||!t.title)return;
+        t={id:t.id||uid(),title:String(t.title),date:t.date||'',time:t.time||'',owner:t.owner||'',priority:PL[t.priority]?t.priority:'media',status:SL[t.status]?t.status:'pendente',desc:t.desc||'',created:t.created||Date.now()};
+        var i=tasks.findIndex(function(x){return x.id===t.id});if(i>=0)tasks[i]=t;else tasks.push(t);put(t);n++});
+      render();$('warn').innerHTML='<div class="warn" style="border-color:var(--lo)">'+n+' tarefa(s) importada(s).</div>';
+    }catch(e){$('warn').innerHTML='<div class="warn">Arquivo inválido. Escolha um backup exportado por esta agenda.</div>'}
+  };r.readAsText(f);this.value='';
+};
+
+(function(){
+  var URL_APP='https://claude.ai/artifact/NG89jpHbT99hrXxr7tZzep',box=$('app'),dp=null;
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  if(location.protocol==='file:'){
+    box.innerHTML='<div class="appbar"><b>Abra no navegador para salvar</b><span>Aberta direto do arquivo, esta agenda pode não guardar suas tarefas.</span><button class="btn" id="cp">Copiar link da agenda</button><span id="lk" style="word-break:break-all;font-size:12px"></span><span>Depois cole o link na barra de endereço do Chrome ou do Safari.</span></div>';
+  $('lk').textContent=URL_APP;
+    $('cp').onclick=function(){
+      var b=this;
+      try{navigator.clipboard.writeText(URL_APP).then(function(){b.textContent='Link copiado'},function(){b.textContent='Copie o link abaixo'})}catch(e){b.textContent='Copie o link abaixo'}
+    };
+  }else if(!standalone){
+    window.addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault();dp=e;
+      box.innerHTML='<div class="appbar"><b>Instalar a agenda</b><span>Adicione à tela inicial para abrir como aplicativo.</span><button class="btn" id="inst">Usar como aplicativo</button></div>';
+      $('inst').onclick=function(){dp.prompt();dp=null;box.innerHTML=''};
+    });
+  }
+})();
+$('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+
+openDB().then(function(d){db=d;return loadAll()}).then(function(a){tasks=a;render()}).catch(function(){
+  memOnly=true;render();$('warn').innerHTML='<div class="warn">Este navegador bloqueou o armazenamento. As tarefas não ficarão salvas. Abra a agenda no Chrome ou no Safari.</div>';
+});
+render();
+(function(){
+  if(navigator.storage&&navigator.storage.persist){
+    navigator.storage.persist().then(function(ok){
+      $('stor').textContent=ok?'Armazenamento protegido neste aparelho. Exporte um backup de vez em quando.':'O navegador pode apagar os dados se faltar espaço. Exporte um backup de vez em quando.';
+    }).catch(function(){});
+  }else $('stor').textContent='Exporte um backup de vez em quando para não perder as tarefas.';
+})();
+})();
+</script>
+</body>
+</html>
